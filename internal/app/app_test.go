@@ -237,7 +237,7 @@ func TestInitAndApply(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(stateDir, "mise.toml")); err != nil {
 		t.Fatalf("mise.toml missing: %v", err)
 	}
-	if !strings.Contains(out.String(), "O Konen não cria commits") {
+	if !strings.Contains(out.String(), "O init não cria commits") {
 		t.Fatalf("init output does not explain Git ownership: %q", out.String())
 	}
 	for _, fragment := range []string{"Resumo da aplicação", "Convergiram nesta execução", "Ferramenta: 1"} {

@@ -39,9 +39,12 @@ verdade sobre o conteúdo da máquina.
 ### Código em desenvolvimento e versão publicada
 
 Este README acompanha a branch `main`. A versão instalável publicada é a
-[`v0.1.0-alpha.25`](https://github.com/roqem/konen/releases/tag/v0.1.0-alpha.25);
+[`v0.1.0-alpha.26`](https://github.com/roqem/konen/releases/tag/v0.1.0-alpha.26);
 seu comportamento está descrito no
-[README daquela versão](https://github.com/roqem/konen/blob/v0.1.0-alpha.25/README.md).
+[README daquela versão](https://github.com/roqem/konen/blob/v0.1.0-alpha.26/README.md).
+
+A alpha.26 acrescenta `konen state`, `konen backup` e `konen sync`: consulta,
+captura e sincronização guiadas do estado, sem precisar montar comandos Git.
 
 O gerenciador `konen project`, a edição direta e ordenação de abas, o retorno ao
 shell por padrão, `--tab` e a edição de tarefas no Neovim estão disponíveis a
@@ -63,7 +66,7 @@ selecionadas automaticamente:
 ```console
 curl -fsSLO https://raw.githubusercontent.com/roqem/konen/main/install.sh
 less install.sh
-KONEN_VERSION=v0.1.0-alpha.25 sh install.sh
+KONEN_VERSION=v0.1.0-alpha.26 sh install.sh
 export PATH="$HOME/.local/bin:$PATH"
 konen version
 ```
@@ -128,8 +131,8 @@ Esses comandos fazem o seguinte:
 4. `apply` pede confirmação e aproxima a máquina do estado declarado.
 
 O estado inicial é propositalmente pequeno. Acrescente suas ferramentas e
-configurações aos poucos usando os exemplos abaixo. O Konen nunca cria commits
-nem envia mudanças ao GitHub por você.
+configurações aos poucos usando os exemplos abaixo. Para salvar e enviar o
+estado, use explicitamente `konen backup`; `init` e `apply` não criam commits.
 
 Executar apenas `konen` abre um menu com as mesmas ações. `q`, Escape e Ctrl+C
 fecham o menu.
@@ -140,11 +143,7 @@ Se o estado já estiver num repositório GitHub, uma máquina nova começa assim
 
 ```console
 konen init --from github:SEU_USUARIO/home ~/home
-less ~/home/mise.toml
-konen trust
-konen status
-konen plan
-konen apply
+konen sync
 ```
 
 Um repositório privado abre um login por código de dispositivo. O navegador
@@ -152,10 +151,64 @@ pode estar em outro aparelho; não é preciso criar uma chave SSH antes. Konen
 usa a credencial somente no contexto desse clone e não altera a configuração
 Git global.
 
-O `trust` é obrigatório porque o estado remoto pode executar tarefas e colocar
-comandos no seu `PATH`. Ele registra uma aprovação **local** do conteúdo exato
-que você revisou. Um `git pull` que altere `mise.toml`, comandos ou tarefas exige
-nova revisão e novo `konen trust`.
+O `sync` busca atualizações, mostra o conteúdo a revisar, pede confirmação,
+registra a confiança local e mostra o plano antes de aplicar. Atualizações
+avançam somente sem divergência; mudanças locais interrompem a sincronização
+sem descartar arquivos. O fluxo manual com `konen trust`, `konen plan` e
+`konen apply` continua disponível.
+
+## Salvar e sincronizar o ambiente
+
+Use estes comandos de qualquer pasta; o Konen encontra o estado configurado:
+
+```console
+konen state
+konen state --fetch
+konen backup
+konen sync
+```
+
+- `state` mostra a branch, arquivos modificados e commits para enviar ou
+  receber. Sem `--fetch`, a comparação usa a última consulta ao remoto.
+- `backup` compara os dotfiles em modo `copy` com as cópias no estado, mostra
+  o diff e confirma a captura. Depois apresenta as mudanças Git e confirma o
+  commit e o envio. Arquivos ausentes, templates e dotfiles em `symlink` são
+  preservados; links já editam a própria fonte versionada. O backup não apaga
+  fontes que deixaram de existir na máquina. A revisão continua necessária:
+  as proteções para credenciais conhecidas não detectam todos os segredos.
+- `sync` busca a receita, revisa e aprova o conteúdo recebido, mostra o plano e
+  aplica. Não resolve conflitos, mistura históricos ou descarta alterações.
+
+Para conectar um repositório privado já criado:
+
+```console
+konen state --remote github:SEU_USUARIO/home
+```
+
+Prévias e operações parciais:
+
+```console
+konen backup --dry-run
+konen backup --local --message "ajusta meu terminal"
+konen sync --dry-run
+konen sync --only dotfiles,task
+```
+
+`backup --dry-run` mostra as capturas propostas e as mudanças Git atuais sem
+copiar arquivos, alterar o index, criar commits ou enviar. `sync --dry-run`
+atualiza as referências remotas, mas não muda os arquivos, a confiança ou a
+máquina. `--yes` confirma as ações explicitamente em automações após a revisão.
+
+Uma falha de envio preserva o commit local; corrija o acesso e repita
+`konen backup`. Se o GitHub recusar o acesso, o fluxo interativo verifica a
+conta e tenta HTTPS assistido sem alterar a configuração Git global. Não é
+necessário gerar uma chave SSH para esse backup. Outros provedores e remotos
+SSH próprios continuam usando a autenticação configurada no Git.
+
+Preferências como Kitty principal, shell e aplicativos pertencem à receita:
+dotfiles e tarefas nativas do mise podem aplicá-las. O núcleo do Konen não
+impõe um terminal, nem altera contas corporativas. Uma receita que use `chsh`
+deve distinguir contas locais de contas externas, como AD/LDAP.
 
 ## Vocabulário essencial
 
@@ -888,6 +941,10 @@ gerenciáveis como dotfiles; o Konen não muda seus atalhos de teclado.
 |---|---|
 | `konen` | Abre o menu interativo. |
 | `konen status` | Mostra o que existe, falta ou está diferente. |
+| `konen state [--fetch]` | Mostra mudanças Git e commits para enviar ou receber. |
+| `konen state --remote ORIGEM` | Conecta um repositório de estado existente. |
+| `konen backup [--dry-run] [--local]` | Captura dotfiles, revisa, cria commit e envia após confirmação. |
+| `konen sync [--dry-run] [--only ETAPAS]` | Busca, revisa, aprova e aplica o estado. |
 | `konen status --only tools,dotfiles` | Mostra somente as categorias informadas. |
 | `konen status --state missing,different` | Mostra recursos ausentes ou diferentes. |
 | `konen plan` | Simula a aplicação completa sem alterar a máquina. |
@@ -1109,8 +1166,9 @@ smoke test do download público. Ao publicar, atualize a versão indicada na
 instalação, a nota de disponibilidade dos recursos e os exemplos de atualização.
 O procedimento está em [docs/distribution.md](docs/distribution.md).
 
-Este fluxo trata da manutenção do código público do Konen. O programa continua
-sem criar commits ou fazer pushes dos repositórios de estado dos usuários.
+Este fluxo trata da manutenção do código público do Konen. Para repositórios de
+estado, `konen backup` cria commits e envia somente por solicitação explícita,
+com revisão e confirmação; aplicações normais não fazem backup implicitamente.
 
 ## Licença
 

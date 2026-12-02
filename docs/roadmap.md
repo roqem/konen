@@ -10,7 +10,8 @@ revelarem problemas mais importantes.
 - oferecer um caminho guiado sem esconder os arquivos gerados;
 - mostrar comandos e mudanças antes de executá-los;
 - preservar a possibilidade de editar tudo manualmente;
-- não guardar credenciais nem automatizar commits e pushes;
+- não guardar credenciais; commits e pushes somente pelo backup explícito,
+  com revisão e confirmação;
 - adicionar abstrações somente para problemas observados no uso real.
 
 ## Fundação — concluída
@@ -71,6 +72,14 @@ Objetivo: tornar manutenção e atualização tão claras quanto o primeiro uso.
   automático somente quando configurado explicitamente;
 - [x] reunir abertura, edição direta e ordenação de abas no gerenciador de projetos;
 - [x] listar tarefas nativas do mise e editá-las pelo Neovim com revisão do diff.
+- [x] consultar mudanças locais e remotas com `konen state`;
+- [x] capturar configurações e criar/enviar um backup com revisão explícita;
+- [x] buscar e aplicar a receita com `konen sync`, preservando conflitos.
+
+Os fluxos de estado, backup e sincronização estão disponíveis na alpha.26.
+Um helper opcional de SSH continua em avaliação; o login HTTPS assistido é o
+caminho inicial para estados privados no GitHub. Não copiar chaves privadas
+nem criar outra identidade implicitamente.
 
 Essas melhorias estão disponíveis na alpha.24; a versão instalável e as
 instruções de atualização estão no [README](../README.md#código-em-desenvolvimento-e-versão-publicada).

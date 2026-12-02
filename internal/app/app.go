@@ -90,6 +90,12 @@ func (a *App) run(ctx context.Context, args []string) error {
 		return a.runInit(ctx, args[1:])
 	case "status":
 		return a.runStatus(ctx, args[1:])
+	case "state":
+		return a.runState(ctx, args[1:])
+	case "backup":
+		return a.runBackup(ctx, args[1:])
+	case "sync":
+		return a.runSync(ctx, args[1:])
 	case "plan":
 		return a.runApply(ctx, append([]string{"--dry-run"}, args[1:]...), "plan")
 	case "diff":
@@ -254,7 +260,7 @@ func (a *App) runInit(ctx context.Context, args []string) error {
 
 	fmt.Fprintf(a.options.Out, "Konen configurado. Estado: %s\n", resolved)
 	if answer.Remote == "" && gitEnabled {
-		fmt.Fprintln(a.options.Out, "Git ativo. O Konen não cria commits; revise e versione as mudanças quando estiver pronto.")
+		fmt.Fprintln(a.options.Out, "Git ativo. O init não cria commits; use `konen backup` para revisar, salvar e enviar o estado.")
 		if createdLocalConfig {
 			fmt.Fprintln(a.options.Out, "Backup Git: primeiro commit e remoto ainda pendentes; `konen status` mostra a orientação.")
 		}
@@ -699,6 +705,12 @@ func (a *App) printTopLevelCommandHelp(command string) bool {
 		}
 	case "status":
 		commands = [][2]string{{"konen status [--only CATEGORIAS] [--state SITUAÇÕES]", "mostra e filtra o estado declarado"}}
+	case "state":
+		commands = [][2]string{{"konen state [--fetch] [--remote ORIGEM]", "consulta o estado Git local e remoto ou conecta um remoto existente"}}
+	case "backup":
+		commands = [][2]string{{"konen backup [--dry-run | --yes] [--local] [--message TEXTO]", "captura configurações e revisa, salva e envia o backup"}}
+	case "sync":
+		commands = [][2]string{{"konen sync [--dry-run | --yes] [--only ETAPAS]", "busca, revisa, aprova e aplica a receita sem descartar mudanças locais"}}
 	case "plan":
 		commands = [][2]string{{"konen plan [--select | --only ETAPAS]", "mostra o que mudaria sem aplicar"}}
 	case "diff":
@@ -806,6 +818,10 @@ func (a *App) printHelp() {
 		{"konen update [--dry-run]", "mostra versões e atualiza Konen e mise após confirmação"},
 	})
 	a.printCommandGroup("Estado", [][2]string{
+		{"konen state [--fetch]", "consulta mudanças locais e commits para enviar ou receber"},
+		{"konen state --remote ORIGEM", "conecta um repositório de backup existente"},
+		{"konen backup [--dry-run] [--local]", "captura configurações e revisa, salva e envia o backup"},
+		{"konen sync [--dry-run] [--only ETAPAS]", "recebe e aplica a receita com revisão"},
 		{"konen tool add [NOME] [VERSÃO]", "adiciona uma ferramenta pelo assistente"},
 		{"konen tool add --dry-run NOME [VERSÃO]", "mostra a alteração sem gravar"},
 		{"konen package add [--manager M] PACOTE [VERSÃO]", "adiciona um pacote do sistema"},

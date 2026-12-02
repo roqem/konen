@@ -15,9 +15,9 @@ func TestRenderGitBackupGuidesFirstCommitAndPrivateRemote(t *testing.T) {
 	got := renderGitBackup(gitBackupStatus{branch: "main"}, stateDir)
 	for _, fragment := range []string{
 		"Backup Git", "Repositório", "não iniciado", "Primeiro commit", "pendente",
-		"Remoto", "ausente", "git -C '", "init --initial-branch=main",
-		"diff --cached", "commit -m 'configura meu ambiente'",
-		"gh repo create 'personal state' --private", "URL_DO_REPOSITORIO",
+		"Remoto", "ausente", "konen init --git '", "konen backup --dry-run",
+		"konen backup --local", "repositório privado vazio",
+		"konen state --remote github:USUARIO/REPOSITORIO",
 		"nenhum desses comandos foi executado",
 	} {
 		if !strings.Contains(got, fragment) {

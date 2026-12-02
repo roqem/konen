@@ -48,6 +48,29 @@ and pinned mise into a disposable home, runs `init`, `doctor`, `status`, plan,
 apply and immediate reapply, then proves that sudo, commits and remotes were not
 created. The release workflow fails when this post-publication journey fails.
 
+## State transfer regression checks (alpha.26)
+
+`internal/app/state_repository_test.go` uses real disposable Git repositories
+and a bare remote. It verifies capture/push, dry-run index/history preservation,
+cancellation, refusal of staged changes, known-secret and symbolic-path refusal,
+retention of a local commit after push rejection, fast-forward sync, trust and
+plan/apply sequencing, dirty/divergent-state refusal, remote count refresh,
+concurrent edits during review, and repository-scoped HTTPS fallback. Mise is
+stubbed for these tests; they never configure the real workstation.
+
+Manual release verification should also run `konen state --fetch`,
+`konen backup --dry-run` and `konen sync --dry-run` against disposable state.
+With an interactive terminal, decline both capture and commit prompts and verify
+that cancellation leaves the real index/history unchanged; a declined commit
+may retain copy changes that were separately approved at the capture prompt.
+Validate one confirmed backup and sync between two clones of a bare repository.
+
+Shell and default-terminal selection belong to the state, not the Konen core.
+Ubuntu 24.04 uses `update-alternatives`; newer desktop releases may use
+`xdg-terminal-exec`. A directory-backed account must not be passed to a
+local-only `chsh`. Mocked recipe tests are separate from a graphical check of
+Ctrl+Alt+T and must not be reported as a complete Ubuntu 24.04 VM qualification.
+
 ## Manual test on a clean Linux VM
 
 The final release qualification must use a disposable VM and a published test

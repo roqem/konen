@@ -13,7 +13,7 @@ import (
 
 func TestCompletionScriptsCoverCommandsAndDynamicProjects(t *testing.T) {
 	common := []string{
-		"init", "status", "plan", "diff", "apply", "migrate", "update", "tool", "package", "repo", "command", "installer", "dotfile", "add", "projects", "project", "dev", "run",
+		"init", "status", "state", "backup", "sync", "plan", "diff", "apply", "migrate", "update", "tool", "package", "repo", "command", "installer", "dotfile", "add", "projects", "project", "dev", "run",
 		"trust", "doctor", "completion", "version", "help",
 		"edit", "list", "show", "__complete projects", "__complete actions",
 	}

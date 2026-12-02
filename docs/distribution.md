@@ -24,8 +24,9 @@ qualified until both the release and published-download smoke jobs succeed.
 Record the actual qualification performed; retain the distinction between
 automated checks and a manual graphical/VM journey.
 
-These are maintainer operations on the Konen source repository. The Konen
-application does not create commits or push users' state repositories.
+These are maintainer operations on the Konen source repository. The separate
+`konen backup` workflow can commit and push a user's state after explicit
+review and confirmation; normal init/apply operations do not publish it.
 
 ## Release artifacts
 

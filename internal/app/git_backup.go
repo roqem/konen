@@ -131,33 +131,26 @@ func renderGitBackup(status gitBackupStatus, stateDir string) string {
 		showedCommands = true
 		output.WriteString("\nPrimeiro backup, quando o conteúdo estiver correto:\n")
 		if !status.repository {
-			fmt.Fprintf(&output, "  git -C %s init --initial-branch=main\n", quotedState)
+			fmt.Fprintf(&output, "  konen init --git %s\n", quotedState)
 		}
-		fmt.Fprintf(&output, "  git -C %s status\n", quotedState)
-		fmt.Fprintf(&output, "  git -C %s diff\n", quotedState)
-		fmt.Fprintf(&output, "  git -C %s add .\n", quotedState)
-		fmt.Fprintf(&output, "  git -C %s diff --cached\n", quotedState)
-		fmt.Fprintf(&output, "  git -C %s commit -m 'configura meu ambiente'\n", quotedState)
+		output.WriteString("  konen backup --dry-run\n")
+		if len(status.remotes) == 0 {
+			output.WriteString("  konen backup --local\n")
+		} else {
+			output.WriteString("  konen backup\n")
+		}
 	} else if status.dirty {
 		showedCommands = true
 		output.WriteString("\nPara revisar as mudanças locais:\n")
-		fmt.Fprintf(&output, "  git -C %s status\n", quotedState)
-		fmt.Fprintf(&output, "  git -C %s diff\n", quotedState)
+		output.WriteString("  konen state\n  konen backup --dry-run\n  konen backup\n")
 	}
 	if len(status.remotes) == 0 {
 		showedCommands = true
-		repositoryName := shellQuote(filepath.Base(stateDir))
-		output.WriteString("\nPara poder restaurar em outro PC, conecte um remoto privado depois do commit:\n")
-		fmt.Fprintf(
-			&output, "  gh repo create %s --private --source=%s --remote=origin --push\n",
-			repositoryName, quotedState,
-		)
-		output.WriteString("Ou crie o repositório pelo provedor e use:\n")
-		fmt.Fprintf(&output, "  git -C %s remote add origin URL_DO_REPOSITORIO\n", quotedState)
-		fmt.Fprintf(&output, "  git -C %s push -u origin %s\n", quotedState, shellQuote(status.branch))
+		output.WriteString("\nCrie um repositório privado vazio no provedor e conecte-o:\n")
+		output.WriteString("  konen state --remote github:USUARIO/REPOSITORIO\n  konen backup\n")
 	}
 	if showedCommands {
-		output.WriteString("O Konen apenas inspeciona e orienta; nenhum desses comandos foi executado.\n")
+		output.WriteString("Este status apenas inspeciona e orienta; nenhum desses comandos foi executado.\n")
 	}
 	return output.String()
 }

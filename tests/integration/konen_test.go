@@ -274,7 +274,7 @@ esac
 
 	output := runCommand(t, root, environment, konen, "init", "--git", stateDir)
 	assertContains(t, output, "Konen configurado")
-	assertContains(t, output, "O Konen não cria commits")
+	assertContains(t, output, "O init não cria commits")
 	assertContains(t, output, "Próximo passo: execute `konen apply`.")
 	for _, expected := range []string{
 		filepath.Join(stateDir, ".git"),
@@ -297,7 +297,7 @@ esac
 	for _, fragment := range []string{
 		"Tipo", "Ferramenta", "go", "1.27.0", "ausente",
 		"Backup Git", "Primeiro commit", "pendente", "Remoto", "ausente",
-		"git -C", "diff --cached", "gh repo create", "nenhum desses comandos foi executado",
+		"konen backup --dry-run", "konen backup --local", "konen state --remote", "nenhum desses comandos foi executado",
 	} {
 		assertContains(t, output, fragment)
 	}

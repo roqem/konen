@@ -46,8 +46,17 @@ tarefas usa mise e independe do editor.
   offline nem retomada parcial de downloads.
 - O fluxo assistido de autenticação privada conhece GitHub. Outros provedores e
   remotos SSH dependem de credenciais já configuradas pelo usuário.
-- O Konen não guarda segredos, não cria commits ou remotos e não faz push. Ele
-  orienta o backup Git, mas a revisão e o envio continuam explícitos.
+- O Konen não guarda credenciais de autenticação. `backup` captura configurações
+  e cria commits/envia somente após revisão e confirmação; `state --remote`
+  conecta um repositório existente. A detecção de segredos cobre padrões
+  conhecidos e não substitui a revisão. A captura aceita dotfiles `copy` com
+  destino sob `~/` e origem relativa, arquivos regulares de até 8 MiB e até
+  64 MiB de configurações por operação; não segue links dentro dessas cópias,
+  não expande templates e não apaga fontes ausentes na máquina.
+- `sync` usa avanço simples do Git e recusa alterações locais ou divergências.
+  `backup` recusa um index previamente preparado. Uma falha de captura pode
+  deixar parte das cópias já aprovadas no estado; uma falha de envio preserva
+  o commit local. Consulte `konen state` antes de repetir.
 - Aplicativos gráficos e mudanças que exigem novo login, como shell de login ou
   participação no grupo Docker, precisam de verificação manual depois do
   `apply`.

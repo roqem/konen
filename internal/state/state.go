@@ -38,6 +38,11 @@ const defaultGitignore = `.env
 *.pem
 secrets/
 home/.git-credentials
+home/.claude/.credentials.json
+home/.claude/settings.local.json
+home/.codex/auth.json
+home/.codex/history.jsonl
+home/.codex/*.sqlite*
 home/.config/gh/hosts.yml
 home/.netrc
 home/.ssh/id_*

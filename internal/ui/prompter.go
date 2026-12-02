@@ -119,6 +119,9 @@ func menuKeyMap() *huh.KeyMap {
 func (p HuhPrompter) Menu(configured bool) (string, error) {
 	var action string
 	options := []huh.Option[string]{
+		huh.NewOption(CommandLabel("sync", "receber e aplicar a receita", 13), "sync"),
+		huh.NewOption(CommandLabel("backup", "capturar, revisar e enviar configurações", 13), "backup"),
+		huh.NewOption(CommandLabel("state", "ver o backup local e remoto", 13), "state"),
 		huh.NewOption(CommandLabel("plan", "revisar etapas escolhidas", 13), "__plan_select"),
 		huh.NewOption(CommandLabel("apply", "aplicar etapas escolhidas", 13), "__apply_select"),
 		huh.NewOption(CommandLabel("project", "abrir e gerenciar projetos, abas e tarefas", 13), "project"),

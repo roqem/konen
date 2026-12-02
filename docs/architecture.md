@@ -9,9 +9,10 @@ services, tasks and dotfiles.
 
 The initial implementation does not depend on chezmoi. Current mise releases
 already provide dotfile add, status, dry-run previews, apply, templates, copy/symlink modes
-and environment profiles. Adding a second dotfile engine now would duplicate
-responsibility. The boundary remains explicit enough to reconsider this if a
-real unsupported use case appears.
+and environment profiles. Backup adds a narrow reverse operation: regular copy
+targets can be captured into their existing native source paths with a diff
+and confirmation. Templates are never evaluated by that capture; mise still
+owns applying dotfiles to the machine.
 
 Project sessions are the narrow exception to the no-private-format rule. A
 Konen project manifest expresses product behavior — project path, shell, named
@@ -41,10 +42,23 @@ approval.
 - State remains a normal directory and may be a normal Git repository.
 - Its directory and repository name are user-selected; Konen stores the
   resolved path instead of assigning product meaning to a name.
-- Konen never stages, commits, creates remotes or pushes automatically. The Git
-  backup section in `status` uses read-only queries, suppresses optional index
-  writes and repository fsmonitor execution, and displays remote names rather
-  than potentially credential-bearing URLs.
+- `status` and `state` use read-only Git queries, suppress optional index
+  writes and repository fsmonitor execution, and show remote names rather than
+  credential-bearing URLs. `state --fetch` explicitly refreshes remote refs.
+  `state --remote` connects an existing repository after confirmation.
+- `backup` previews capture of existing copy-mode declarations, refuses symbolic
+  paths and known credential paths/patterns, confirms capture, then previews Git
+  changes using a temporary index. It refuses pre-staged changes, checks the
+  reviewed tree and HEAD before committing, and preserves the local commit if
+  a normal non-forced push fails. Missing files and templates are preserved.
+  Secret detection is limited; review is required. Dry-run may create
+  unreferenced Git objects but never writes managed files or the real index.
+- `sync` fetches an exact remote branch, refuses dirty/divergent state, previews
+  the incoming diff and any untrusted local executable surface, then confirms
+  a pinned fast-forward, local trust, plan and apply. It rechecks HEAD and the
+  worktree before approval. It never resets, stashes or merges conflicts.
+  GitHub network failures may retry over HTTPS using a command-scoped helper;
+  global Git config is unchanged and Konen never reads the credential token.
 - `apply` delegates confirmation and convergence to mise. For a successful real
   application, Konen compares mise's stable JSON status before and after, then
   reports changed, already-converged and remaining resources. It never infers

@@ -121,6 +121,9 @@ _konen() {
   commands=(
     'init:configura ou cria o estado'
     'status:mostra tudo que o estado declara'
+    'state:consulta o backup Git local e remoto'
+    'backup:captura, revisa e envia configurações'
+    'sync:recebe e aplica a receita'
     'plan:mostra exatamente o que mudaria'
     'diff:mostra diferenças dos dotfiles'
     'apply:aplica o estado com mise'
@@ -181,6 +184,15 @@ _konen() {
   words=($words[2,-1])
   (( CURRENT-- ))
   case $command in
+    state)
+      _arguments '--fetch[consulta o remoto]' '--remote=[conecta um remoto existente]:origem:_urls' '(-h --help)'{-h,--help}'[mostra ajuda]'
+      ;;
+    backup)
+      _arguments '--dry-run[mostra diferenças sem salvar]' '--yes[confirma captura e envio]' '--local[salva sem enviar]' '--message=[mensagem do commit]:mensagem' '(-h --help)'{-h,--help}'[mostra ajuda]'
+      ;;
+    sync)
+      _arguments '--dry-run[consulta sem aplicar]' '--yes[confirma atualização e aplicação]' '--only=[etapas para aplicar]:etapas:(packages repos dotfiles tools task)' '(-h --help)'{-h,--help}'[mostra ajuda]'
+      ;;
     init)
       _arguments \
         '(-h --help)'{-h,--help}'[mostra ajuda]' \
@@ -412,7 +424,7 @@ const bashCompletion = `_konen_completion() {
   command="${COMP_WORDS[1]}"
 
   if [[ $COMP_CWORD -eq 1 ]]; then
-    COMPREPLY=( $(compgen -W "init status plan diff apply migrate update tool package repo command installer dotfile projects project dev run trust doctor completion version help $(konen __complete projects 2>/dev/null)" -- "$current") )
+    COMPREPLY=( $(compgen -W "init status state backup sync plan diff apply migrate update tool package repo command installer dotfile projects project dev run trust doctor completion version help $(konen __complete projects 2>/dev/null)" -- "$current") )
     return
   fi
 
@@ -422,6 +434,19 @@ const bashCompletion = `_konen_completion() {
         COMPREPLY=( $(compgen -W '--git --from -h --help' -- "$current") )
       else
         COMPREPLY=( $(compgen -d -- "$current") )
+      fi
+      ;;
+    state)
+      COMPREPLY=( $(compgen -W '--fetch --remote -h --help' -- "$current") )
+      ;;
+    backup)
+      COMPREPLY=( $(compgen -W '--dry-run --yes --local --message -h --help' -- "$current") )
+      ;;
+    sync)
+      if [[ $previous == --only ]]; then
+        COMPREPLY=( $(compgen -W 'packages repos dotfiles tools task' -- "$current") )
+      else
+        COMPREPLY=( $(compgen -W '--dry-run --yes --only -h --help' -- "$current") )
       fi
       ;;
     status)
@@ -565,6 +590,16 @@ complete -F _konen_completion konen
 `
 
 const fishCompletion = `complete -c konen -f
+complete -c konen -n '__fish_use_subcommand' -a state -d 'Consulta o backup Git local e remoto'
+complete -c konen -n '__fish_use_subcommand' -a backup -d 'Captura, revisa e envia configurações'
+complete -c konen -n '__fish_use_subcommand' -a sync -d 'Recebe e aplica a receita'
+complete -c konen -n '__fish_seen_subcommand_from state' -l fetch -d 'Consulta o remoto'
+complete -c konen -n '__fish_seen_subcommand_from state' -l remote -r -d 'Conecta um remoto existente'
+complete -c konen -n '__fish_seen_subcommand_from backup' -l local -d 'Salva sem enviar'
+complete -c konen -n '__fish_seen_subcommand_from backup' -l message -r -d 'Mensagem do commit'
+complete -c konen -n '__fish_seen_subcommand_from backup sync' -l dry-run -d 'Mostra diferenças sem aplicar'
+complete -c konen -n '__fish_seen_subcommand_from backup sync' -l yes -d 'Confirma as operações revisadas'
+complete -c konen -n '__fish_seen_subcommand_from sync' -l only -r -a 'packages repos dotfiles tools task' -d 'Etapas para aplicar'
 complete -c konen -n '__fish_use_subcommand' -a init -d 'Configura ou cria o estado'
 complete -c konen -n '__fish_use_subcommand' -a status -d 'Mostra tudo que o estado declara'
 complete -c konen -n '__fish_use_subcommand' -a plan -d 'Mostra exatamente o que mudaria'
